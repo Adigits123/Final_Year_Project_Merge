@@ -1,8 +1,35 @@
 import os
+import subprocess
+import sys
+import socket
 import streamlit as st
 import joblib
 import pandas as pd
 import numpy as np
+
+# ---------------------------------------------------------------------------
+# Auto-start Flask (Inventory Management) on port 5000 if not already running
+# ---------------------------------------------------------------------------
+def _flask_running(port=5000):
+    try:
+        with socket.create_connection(("localhost", port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+if not _flask_running():
+    _flask_dir = os.path.normpath(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                     "..", "..", "..",
+                     "Inventory_management-main",
+                     "Inventory_management-main")
+    )
+    if os.path.isdir(_flask_dir):
+        subprocess.Popen(
+            [sys.executable, "run.py"],
+            cwd=_flask_dir,
+        )
+# ---------------------------------------------------------------------------
 
 st.set_page_config(page_title='VyapaarNXT', page_icon='📈', layout='wide', initial_sidebar_state='expanded')
 
