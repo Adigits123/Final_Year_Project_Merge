@@ -14,6 +14,7 @@ from utils import generate_inventory_report, get_low_stock_products, get_near_ex
 # Short header label and full product name (override with APP_NAME / APP_FULL_NAME).
 APP_NAME = os.environ.get("APP_NAME", "IMS")
 APP_FULL_NAME = os.environ.get("APP_FULL_NAME", "Inventory Management System")
+DYNAMIC_PRICING_URL = os.environ.get("DYNAMIC_PRICING_URL", "http://localhost:8501")
 
 app = Flask(__name__, static_folder=STATIC_DIR, static_url_path="/static")
 
@@ -24,6 +25,7 @@ def page(template: str, *, nav_active: str = "", **kwargs):
         "app_name": APP_NAME,
         "app_full_name": APP_FULL_NAME,
         "nav_active": nav_active,
+        "dynamic_pricing_url": DYNAMIC_PRICING_URL,
         "cache_bust": int(time.time()),
         **kwargs,
     }

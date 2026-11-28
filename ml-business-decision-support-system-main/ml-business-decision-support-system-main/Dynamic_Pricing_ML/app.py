@@ -9,6 +9,8 @@ import numpy as np
 
 # ---------------------------------------------------------------------------
 # Auto-start Flask (Inventory Management) on port 5000 if not already running
+# Only attempted in local dev (skip when INVENTORY_URL env var is set, meaning
+# we're in a hosted environment where Flask is a separate service).
 # ---------------------------------------------------------------------------
 def _flask_running(port=5000):
     try:
@@ -17,7 +19,7 @@ def _flask_running(port=5000):
     except OSError:
         return False
 
-if not _flask_running():
+if not os.environ.get("INVENTORY_URL") and not _flask_running():
     _flask_dir = os.path.normpath(
         os.path.join(os.path.dirname(os.path.abspath(__file__)),
                      "..", "..", "..",
@@ -173,8 +175,9 @@ def render_navbar(selected_page: str):
             if st.button('Contact', key='nav_contact', use_container_width=True):
                 set_page('contact')
         with nav_cols[4]:
+            _ims_url = os.environ.get("INVENTORY_URL", "http://localhost:5000")
             st.markdown(
-                '<a href="http://localhost:5000" target="_blank" style="'
+                f'<a href="{_ims_url}" target="_blank" style="'
                 'display:block; text-align:center; color:#4b5563; font-weight:600; '
                 'font-size:0.95rem; padding:0.65rem 0.8rem; border-radius:8px; '
                 'border:1px solid #e5e7eb; text-decoration:none; white-space:nowrap; '
@@ -397,7 +400,7 @@ def render_solutions_page():
         st.markdown('<div class="solution-link-btn">', unsafe_allow_html=True)
         if st.button('Open this solution', key='solution_inventory_open'):
             import webbrowser
-            webbrowser.open('http://localhost:5000')
+            webbrowser.open(os.environ.get("INVENTORY_URL", "http://localhost:5000"))
         st.markdown('</div>', unsafe_allow_html=True)
 
 

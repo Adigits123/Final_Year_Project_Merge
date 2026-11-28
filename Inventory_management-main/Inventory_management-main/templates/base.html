@@ -63,7 +63,7 @@
                     <li><a href="/" {% if nav_active == 'home' %}class="is-active" aria-current="page"{% endif %}>Home</a></li>
                     <li><a href="/inventory" {% if nav_active == 'inventory' %}class="is-active" aria-current="page"{% endif %}>Inventory</a></li>
                     <li><a href="/analytics" {% if nav_active == 'analytics' %}class="is-active" aria-current="page"{% endif %}>Analytics</a></li>
-                    <li><a href="http://localhost:8501" target="_blank" rel="noopener noreferrer" class="nav-external">📈 Dynamic Pricing</a></li>
+                    <li><a href="{{ dynamic_pricing_url | default('http://localhost:8501') }}" target="_blank" rel="noopener noreferrer" class="nav-external">📈 Dynamic Pricing</a></li>
                 </ul>
             </nav>
         </div>
