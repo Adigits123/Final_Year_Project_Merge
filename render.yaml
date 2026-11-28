@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: vypaarnxt-inventory
+    runtime: python
+    rootDir: Inventory_management-main/Inventory_management-main
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: DYNAMIC_PRICING_URL
+        fromService:
+          name: vypaarnxt-pricing
+          type: web
+          property: host
+        prefix: "https://"
+      - key: APP_NAME
+        value: IMS
+      - key: APP_FULL_NAME
+        value: Inventory Management System
+
+  - type: web
+    name: vypaarnxt-pricing
+    runtime: python
+    rootDir: ml-business-decision-support-system-main/ml-business-decision-support-system-main/Dynamic_Pricing_ML
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: INVENTORY_URL
+        fromService:
+          name: vypaarnxt-inventory
+          type: web
+          property: host
+        prefix: "https://"
