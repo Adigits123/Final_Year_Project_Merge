@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Forecast · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <h1>Demand Forecasting & Stock Optimization</h1>
+    <p class="muted">Machine-learning regressor trained on <code>quantity_stock</code> sequences. Enter the three most recent stock levels (newest first) to forecast the next inventory demand.</p>
+</section>
+
+<div class="forecast-layout">
+    <!-- Main Content Area: Model Training & Form Controls (Photos 3 & 4) -->
+    <div class="forecast-main">
+        <section class="panel">
+            <div class="panel__header">
+                <span class="stat__badge stat__badge--purple">🧠</span>
+                <div>
+                    <h2>Model Status & Retraining</h2>
+                    <p class="muted small" id="modelStatus" role="status">
+                        {% if model_loaded %}
+                        Active model file is loaded and ready for predictions.
+                        {% else %}
+                        No model trained yet. Upload data and click Train to initialize.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="model-row">
+                <button type="button" class="btn btn-secondary" id="trainModelBtn">
+                    <span>⚡</span> Train Model Engine
+                </button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__header">
+                <span class="stat__badge stat__badge--coral">🔮</span>
+                <div>
+                    <h2>Predict Next Stock Level</h2>
+                    <p class="muted small">Provide three historical consecutive stock levels to forecast demand velocity.</p>
+                </div>
+            </div>
+            <form id="predictionForm" class="stack">
+                <div class="grid-3">
+                    <div class="field">
+                        <label for="quantity1">Period 1 (Latest Stock)</label>
+                        <input type="number" id="quantity1" name="quantity1" required min="0" step="0.01" placeholder="e.g. 450">
+                    </div>
+                    <div class="field">
+                        <label for="quantity2">Period 2 (Previous Stock)</label>
+                        <input type="number" id="quantity2" name="quantity2" required min="0" step="0.01" placeholder="e.g. 420">
+                    </div>
+                    <div class="field">
+                        <label for="quantity3">Period 3 (Oldest Stock)</label>
+                        <input type="number" id="quantity3" name="quantity3" required min="0" step="0.01" placeholder="e.g. 390">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn--cta">
+                        <span>Run Stock Optimization</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Result Card (Directly Matches Reference Photo 2) -->
+            <div id="predictionResult" class="prediction-result" hidden>
+                <div class="result-card">
+                    <span class="result-card__label">Estimated Forecast Level</span>
+                    <p class="result-card__value" id="predictionValue"></p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Aside Panel: Model Architecture & Feature Highlights (Photos 4 & 5) -->
+    <aside class="forecast-aside">
+        <div class="panel panel--aside">
+            <h3>Forecast Architecture</h3>
+            <div class="feature-item">
+                <span class="feature-item__icon">🧠</span>
+                <div>
+                    <strong>Predictive Analytics</strong>
+                    <p class="small muted">Trained with Scikit-learn MLP Neural Regressor</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-item__icon">📊</span>
+                <div>
+                    <strong>Sequential Window (T=3)</strong>
+                    <p class="small muted">Analyzes stock velocity across 3 time periods</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-item__icon">⚡</span>
+                <div>
+                    <strong>Graceful Fallback</strong>
+                    <p class="small muted">Auto-switches to weighted average if uninitialized</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

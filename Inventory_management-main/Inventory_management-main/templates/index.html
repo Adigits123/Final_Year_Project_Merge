@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Home · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-intro page-intro--row">
+    <div>
+        <h1>Inventory Management</h1>
+        <p class="muted">Upload your inventory dataset to unlock real-time KPIs, restock alerts, and demand forecasting.</p>
+    </div>
+    <button type="button" class="btn btn-secondary" id="refreshKpis">
+        <span>🔄</span> Refresh KPIs
+    </button>
+</section>
+
+<!-- Description Box -->
+<div class="about-box">
+    <p class="about-box__text">
+        This Inventory Management System helps businesses stay on top of their stock in real time.
+        Upload your inventory CSV to instantly see which products are running low, which are nearing
+        expiry, and how revenue is distributed across your catalog — all from a single, clean dashboard.
+        No manual tracking, no spreadsheet headaches. Just clear, actionable insights that help you
+        restock smarter, reduce waste, and make better business decisions every day.
+    </p>
+</div>
+
+<!-- Insight Highlight Banner -->
+<div class="insight-banner">
+    <div class="insight-banner__left">
+        <span class="insight-banner__tag">📈 +18.4%</span>
+        <span class="insight-banner__text">Average efficiency & revenue lift reported by predictive optimization</span>
+    </div>
+</div>
+
+<!-- High-Level KPI Summary -->
+<section class="stats-row" aria-label="Summary">
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--blue">📦</span>
+            <span class="stat__label">Total Products</span>
+        </div>
+        <span class="stat__value" id="totalProducts">…</span>
+    </div>
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--amber">⚠️</span>
+            <span class="stat__label">Low Stock</span>
+        </div>
+        <span class="stat__value" id="lowStockCount">…</span>
+    </div>
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--green">💰</span>
+            <span class="stat__label">Revenue (sum)</span>
+        </div>
+        <span class="stat__value" id="totalRevenue">…</span>
+    </div>
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--coral">⏳</span>
+            <span class="stat__label">Near Expiry</span>
+        </div>
+        <span class="stat__value" id="nearExpiryCount">…</span>
+    </div>
+</section>
+
+<!-- Ingestion Dropzone & CSV Upload -->
+<section class="panel">
+    <div class="panel__header">
+        <span class="stat__badge stat__badge--coral">📁</span>
+        <div>
+            <h2>Upload Inventory CSV</h2>
+            <p class="muted small">Expected schema: product_id, product_name, quantity_stock, minimum_stock_level, total_revenue, expiry_date</p>
+        </div>
+    </div>
+    <form id="uploadForm" enctype="multipart/form-data" class="stack">
+        <div class="field">
+            <div class="dropzone" id="uploadDropzone">
+                <input type="file" name="file" id="fileInput" accept=".csv" required class="dropzone__input">
+                <div class="dropzone__content">
+                    <span class="dropzone__icon">☁️</span>
+                    <span class="dropzone__label">Choose a CSV file or drag and drop here</span>
+                    <span class="dropzone__hint">Supports standard inventory .csv spreadsheets</span>
+                </div>
+            </div>
+        </div>
+        <div id="filePreview" class="file-preview" aria-live="polite"></div>
+        <div class="upload-actions">
+            <button type="submit" class="btn btn-primary btn--cta" id="uploadSubmitBtn">
+                <span>Upload Dataset</span>
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}

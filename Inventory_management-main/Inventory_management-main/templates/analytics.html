@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Analytics · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <h1>Sales & Stock Analytics</h1>
+    <p class="muted">Cumulative performance metrics and row-level revenue distribution from active dataset.</p>
+</section>
+
+<section class="stats-row">
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--blue">📊</span>
+            <span class="stat__label">Rows in File</span>
+        </div>
+        <span class="stat__value">{{ row_count }}</span>
+    </div>
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--green">💰</span>
+            <span class="stat__label">Revenue Sum</span>
+        </div>
+        <span class="stat__value">${{ "%.0f"|format(total_sales) }}</span>
+    </div>
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--purple">📈</span>
+            <span class="stat__label">Mean Row Revenue</span>
+        </div>
+        <span class="stat__value">${{ "%.0f"|format(average_order_value) }}</span>
+    </div>
+</section>
+
+<!-- Line Chart Panel matching Reference Photo 1 -->
+<section class="panel chart-panel">
+    <div class="panel__header">
+        <span class="stat__badge stat__badge--blue">📈</span>
+        <div>
+            <h2>Revenue by Product</h2>
+            <p class="muted small">Total revenue distribution across all products in the catalog</p>
+        </div>
+    </div>
+    <div class="chart-box">
+        <canvas id="salesTrendChart"></canvas>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel__header">
+            <span class="stat__badge stat__badge--green">🏆</span>
+            <div>
+                <h2>Highest Stock Reserves (Top 5)</h2>
+                <p class="muted small">Products with highest recorded stock quantities</p>
+            </div>
+        </div>
+        {% if top_selling_products %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Stock</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in top_selling_products %}
+                    <tr>
+                        <td><span class="sku-pill">{{ product.product_id }}</span></td>
+                        <td><strong>{{ product.product_name }}</strong></td>
+                        <td><span class="stock-badge stock-badge--high">{{ product.quantity_stock }}</span></td>
+                        <td><strong>${{ "%.0f"|format(product.total_revenue) }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No rows found.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="panel__header">
+            <span class="stat__badge stat__badge--coral">📉</span>
+            <div>
+                <h2>Lowest Stock Reserves (Bottom 5)</h2>
+                <p class="muted small">Products with lowest inventory reserves</p>
+            </div>
+        </div>
+        {% if bottom_selling_products %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Stock</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in bottom_selling_products %}
+                    <tr>
+                        <td><span class="sku-pill">{{ product.product_id }}</span></td>
+                        <td><strong>{{ product.product_name }}</strong></td>
+                        <td><span class="stock-badge stock-badge--low">{{ product.quantity_stock }}</span></td>
+                        <td><strong>${{ "%.0f"|format(product.total_revenue) }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No rows found.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (typeof Chart === 'undefined') return;
+  const el = document.getElementById('salesTrendChart');
+  if (!el) return;
+  const labels = {{ chart_labels | tojson }};
+  const values = {{ chart_revenue | tojson }};
+  
+  const ctx = el.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+  gradient.addColorStop(0, 'rgba(2, 132, 199, 0.14)');
+  gradient.addColorStop(1, 'rgba(2, 132, 199, 0.00)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Row Revenue ($)',
+        data: values,
+        borderColor: '#0284c7',
+        borderWidth: 2.2,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.25,
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#0284c7',
+        pointHoverBorderColor: '#ffffff',
+        pointHoverBorderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        intersect: false,
+        mode: 'index',
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#ffffff',
+          titleColor: '#0f172a',
+          bodyColor: '#475569',
+          borderColor: '#e2e8f0',
+          borderWidth: 1,
+          padding: 12,
+          boxPadding: 6,
+          usePointStyle: true,
+          titleFont: { family: "'Plus Jakarta Sans', sans-serif", weight: '700', size: 13 },
+          bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13 },
+          displayColors: false,
+          callbacks: {
+            title: function(items) {
+              return 'Product SKU: ' + items[0].label;
+            },
+            label: function(context) {
+              return 'Revenue: $' + Number(context.parsed.y).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            color: '#94a3b8',
+            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
+            maxRotation: 0,
+            autoSkip: true,
+            maxTicksLimit: 12
+          }
+        },
+        y: {
+          grid: {
+            color: '#f1f5f9',
+            drawBorder: false,
+          },
+          ticks: {
+            color: '#94a3b8',
+            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
+            callback: function(val) { return '$' + val; }
+          }
+        }
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}

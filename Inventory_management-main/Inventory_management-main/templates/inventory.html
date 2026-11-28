@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Inventory · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <h1>Inventory Operations</h1>
+    <p class="muted">Live replenishment recommendations and expiry radar (within 7 days).</p>
+</section>
+
+{% if metrics %}
+<section class="stats-row" aria-label="Totals">
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--blue">📦</span>
+            <span class="stat__label">Total Products</span>
+        </div>
+        <span class="stat__value">{{ metrics.total_products }}</span>
+    </div>
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--amber">⚠️</span>
+            <span class="stat__label">Low Stock Items</span>
+        </div>
+        <span class="stat__value">{{ metrics.low_stock_count }}</span>
+    </div>
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--purple">📊</span>
+            <span class="stat__label">Total Stock Units</span>
+        </div>
+        <span class="stat__value">{{ "%.0f"|format(metrics.average_stock_level) }}</span>
+    </div>
+    <div class="stat">
+        <div class="stat__header">
+            <span class="stat__badge stat__badge--green">💵</span>
+            <span class="stat__label">Total Stock Value</span>
+        </div>
+        <span class="stat__value">${{ "%.0f"|format(metrics.total_stock_value) }}</span>
+    </div>
+</section>
+{% endif %}
+
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel__header">
+            <span class="stat__badge stat__badge--amber">⚠️</span>
+            <div>
+                <h2>Restock Needed</h2>
+                <p class="muted small">Current stock levels vs minimum safety level</p>
+            </div>
+        </div>
+        {% if restock_recommendations %}
+        <div class="table-wrap table-wrap--tall">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Name</th>
+                        <th>Current Qty</th>
+                        <th>Min Safety Level</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in restock_recommendations %}
+                    <tr>
+                        <td><span class="sku-pill">{{ product.product_id }}</span></td>
+                        <td><strong>{{ product.product_name }}</strong></td>
+                        <td>
+                            {% if product.quantity_stock <= product.minimum_stock_level %}
+                                <span class="stock-badge stock-badge--low">{{ product.quantity_stock }}</span>
+                            {% else %}
+                                <span class="stock-badge stock-badge--high">{{ product.quantity_stock }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ product.minimum_stock_level }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No stock data available.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="panel__header">
+            <span class="stat__badge stat__badge--coral">⏳</span>
+            <div>
+                <h2>Expiring within 7 Days</h2>
+                <p class="muted small">Perishables requiring urgent clearance or markdowns</p>
+            </div>
+        </div>
+        {% if near_expiry_recommendations %}
+        <div class="table-wrap table-wrap--tall">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Name</th>
+                        <th>Expiry Date</th>
+                        <th>Days Left</th>
+                        <th>Stock Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in near_expiry_recommendations %}
+                    <tr>
+                        <td><span class="sku-pill">{{ product.product_id }}</span></td>
+                        <td><strong>{{ product.product_name }}</strong></td>
+                        <td>{% if product.expiry_date is not none %}{{ product.expiry_date }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if product.days_until_expiry <= 0 %}
+                                <span class="tag tag-bad">Expired</span>
+                            {% elif product.days_until_expiry <= 2 %}
+                                <span class="tag tag-urgent">{{ product.days_until_expiry }}d left</span>
+                            {% else %}
+                                <span class="tag tag-warning">{{ product.days_until_expiry }}d left</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ product.quantity_stock }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">No products expiring in this 7-day window.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

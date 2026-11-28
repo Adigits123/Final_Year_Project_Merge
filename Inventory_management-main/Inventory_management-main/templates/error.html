@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Notice · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="panel error-page">
+    <div class="panel__header">
+        <span class="stat__badge stat__badge--coral">⚠️</span>
+        <div>
+            <h2>Notice</h2>
+            <p class="error-page__msg">{{ error }}</p>
+        </div>
+    </div>
+    <a href="/" class="btn btn-primary">Return to Home</a>
+</div>
+{% endblock %}
